@@ -45,6 +45,8 @@ Open a book and it lifts off the shelf into its own page, washed in the cover's 
 
 ![A book page with its series on a shelf](../../../../assets/screens/book.webp)
 
+The description shows the publisher's blurb first; the editorial reviews and quotes calibre stores after it can give the story away, so they sit behind **More — full description & reviews** (a book marked read opens with them showing). **Send to eReader** only appears when mail is set up and you have an e-reader address — without those, add the book to your **Send to device** shelf and your reader fetches it from there.
+
 If you'd rather books didn't lift off the shelf, turn off **Book opening animation** with its switch next to the view toggle.
 
 ## Selecting many books

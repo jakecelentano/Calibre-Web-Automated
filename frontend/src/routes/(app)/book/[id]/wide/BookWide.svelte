@@ -8,6 +8,7 @@
 	import Cover from '$lib/components/Cover.svelte';
 	import BookSeries from '$lib/components/series/BookSeries.svelte';
 	import BookActions from '$lib/components/book/BookActions.svelte';
+	import BookDescription from '$lib/components/book/BookDescription.svelte';
 	import FetchedMetadata from '$lib/components/book/FetchedMetadata.svelte';
 	import BookTabs from '$lib/components/book/BookTabs.svelte';
 	import ReaderRating from '$lib/components/book/ReaderRating.svelte';
@@ -76,8 +77,7 @@
 		<BookTabs bookId={book.id} {highlights} bind:reviews bind:tab wide>
 			{#snippet about()}
 				{#if book.description_html}
-					<!-- Sanitized server-side by clean_html.clean_string. -->
-					<div class="prose-book text-[1.08rem] leading-[1.8] text-fg/90">{@html book.description_html}</div>
+					<BookDescription html={book.description_html} finished={readStatus === 'finished'} class="text-[1.08rem] leading-[1.8] text-fg/90" />
 				{/if}
 				{#if book.tags.length}
 					<div class="mt-10 flex flex-wrap gap-2">

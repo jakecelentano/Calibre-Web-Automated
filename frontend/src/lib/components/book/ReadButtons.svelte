@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { AUDIO, readHref, type BookDetail, type ReadStatus } from '$api';
+	import { actions, AUDIO, readHref, type BookDetail, type ReadStatus } from '$api';
 	import Icon from '$lib/components/Icon.svelte';
 	import SendToEreader from '$lib/components/book/SendToEreader.svelte';
 	import { formatBytes } from '$lib/format';
@@ -16,9 +16,30 @@
 	}: { book: BookDetail; readable: BookDetail['formats']; canRead: boolean; canDownload: boolean; readStatus: ReadStatus; row?: boolean } =
 		$props();
 
-	const canSend = $derived(session.loggedIn && session.can('download') && book.formats.length > 0);
+	// "Send to eReader" emails a file, so it is only worth a button when mail is set up and
+	// the account has an e-reader address (GET /ereaders says both). Without them the Send
+	// to device shelf — in Shelves, on this page — is the way a book reaches a device.
+	let ereaderReady = $state(false);
+	const canSend = $derived(session.loggedIn && session.can('download') && book.formats.length > 0 && ereaderReady);
 	let sendOpen = $state(false);
 	let sendBox = $state<HTMLElement>();
+
+	$effect(() => {
+		if (!session.loggedIn || !session.can('download') || !book.formats.length) return;
+		const id = book.id;
+		let live = true;
+		actions
+			.ereaders(id)
+			.then((r) => {
+				if (live) ereaderReady = r.mail_configured && r.emails.length > 0 && (r.formats?.length ?? 0) > 0;
+			})
+			.catch(() => {
+				if (live) ereaderReady = false;
+			});
+		return () => {
+			live = false;
+		};
+	});
 
 	// Close the send panel on Escape or a click outside it.
 	$effect(() => {

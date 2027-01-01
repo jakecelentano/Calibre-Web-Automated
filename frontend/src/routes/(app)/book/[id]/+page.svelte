@@ -3,6 +3,7 @@
 	import { readHref, readerRank, READER_FORMATS } from '$api';
 	import Cover from '$lib/components/Cover.svelte';
 	import BookActions from '$lib/components/book/BookActions.svelte';
+	import BookDescription from '$lib/components/book/BookDescription.svelte';
 	import FetchedMetadata from '$lib/components/book/FetchedMetadata.svelte';
 	import BookTabs from '$lib/components/book/BookTabs.svelte';
 	import ReaderRating from '$lib/components/book/ReaderRating.svelte';
@@ -98,7 +99,7 @@
 	<BookWide {book} {series} news={data.news} {readable} {canRead} {canDownload} highlights={data.highlights} {openReviews} bind:readStatus bind:archived bind:reviews bind:tab />
 {:else}
 <!--
-	Phones read top to bottom: cover, title, read buttons, description, shelf tools, details.
+	Phones read top to bottom: cover, title, read buttons, shelf tools, description, details.
 	From md up the two columns come back: the `contents` wrappers turn into real columns there,
 	so the `order-*` classes below only apply on phones.
 -->
@@ -131,7 +132,7 @@
 			{/if}
 		</div>
 
-		<div class="order-5 -mt-6 empty:hidden md:mt-0">
+		<div class="order-4 -mt-6 empty:hidden md:mt-0">
 			<BookActions {book} bind:readStatus bind:archived />
 		</div>
 	</div>
@@ -175,12 +176,11 @@
 		</div>
 		</header>
 
-		<div class="order-4 min-w-0">
+		<div class="order-5 min-w-0">
 			<BookTabs bookId={book.id} highlights={data.highlights} bind:reviews bind:tab>
 				{#snippet about()}
 				{#if book.description_html}
-					<!-- Sanitized server-side by clean_html.clean_string. -->
-					<div class="prose-book max-w-[68ch] text-[1.08rem] leading-[1.75] text-fg/85">{@html book.description_html}</div>
+					<BookDescription html={book.description_html} finished={readStatus === 'finished'} class="max-w-[68ch] text-[1.08rem] leading-[1.75] text-fg/85" />
 				{/if}
 
 				{#if book.tags.length}
